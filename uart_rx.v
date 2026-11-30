@@ -1,0 +1,93 @@
+module rx(input clk,input rx_in,reset,output reg[7:0] rx_out,output reg flag_e,data_valid);
+parameter idle=3'b000,start_v=3'b001,data=3'b010,stop_v=3'b011,data_v=3'b100;
+reg [2:0] state=3'd0;
+reg[2:0]baudc=3'd0;
+reg[3:0]bc;
+always@(posedge clk)begin
+if(!reset)begin
+flag_e<=1'b0;
+rx_out<=8'b0;
+baudc<=3'b0;
+bc<=4'b0;
+state<=idle;
+data_valid<=1'b0;
+end
+else begin
+case(state)
+idle:begin 
+        flag_e<=1'b0;
+        if(rx_in==1'b0)
+        state<=start_v;
+        else begin
+        state<=idle;
+        baudc<=3'd0;
+        bc<=4'd0;
+        end
+      end
+start_v:begin
+        casez({rx_in,baudc<3'd1})
+        {1'b0,1'b1}:baudc<=baudc+3'd1;
+        {1'b0,1'b0}:begin baudc<=3'd0;
+                      state<=data;
+                      end
+        {1'b1,1'b?}:begin
+                       baudc<=3'd0;
+                       state<=idle;
+                       end
+        endcase
+        end
+data:begin
+          casez({bc[3],baudc<3'd3})
+             {1'b0,1'b1}:begin
+                                baudc<=baudc+3'd1;
+                                state<=data;
+                                end
+             {1'b0,1'b0}:begin baudc<=0;
+                            rx_out[bc]<=rx_in;
+                            bc<=bc+4'b1;
+                            state<=data;
+                            end
+             {1'b1,1'b?}:begin
+                            bc<=4'b0;
+                            baudc<=3'd0;
+                            state<=stop_v;
+                          end
+           endcase
+       end
+stop_v:begin
+           casez({rx_in,baudc==3'd3})
+              {1'b1,1'b1}:begin
+                               baudc<=3'd0;
+                               flag_e<=1'b0;
+                               data_valid<=1'b1;
+                               state<=data_v;
+                             end
+              {1'b0,1'b1}:begin
+                               baudc<=3'd0;
+                               flag_e<=1'b1;
+                               data_valid<=1'b0;
+                               state<=idle;
+                             end
+              {1'b?,1'b0}:begin
+                                     baudc<=baudc+3'd1;
+                                     state<=stop_v;
+                                     end
+            endcase
+        end
+ data_v:begin
+           data_valid<=1'b0;
+           baudc<=3'd0;
+           state<=idle;
+        end
+ default:begin
+          state<=idle;
+          baudc<=3'd0;
+          bc<=4'd0;
+          flag_e<=1'b0;
+          data_valid<=1'b0;
+          rx_out<=rx_out;
+          end
+endcase
+end
+end
+endmodule
