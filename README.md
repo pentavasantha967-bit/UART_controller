@@ -1,2 +1,46 @@
-# UART_controller
-Design and implementation of an 8-bit UART (Universal Asynchronous Receiver/Transmitter) controller using Verilog HDL, featuring separate transmitter and receiver modules for serial communication. Includes baud-rate timing, start/stop bit handling, and simulation-based functional verification using Verilog testbenches.
+UART Controller using Verilog
+
+Overview
+
+An 8-bit UART controller designed using Verilog HDL for asynchronous serial communication.
+
+Features
+
+8-bit data transmission and reception.
+
+Separate TX and RX modules.
+
+Start bit and stop bit handling.
+
+Baud-rate generation using clock division.
+
+TX Busy and TX Done status signals.
+
+RX Data Valid indication.
+
+
+Tools Used
+
+Verilog HDL
+
+Xilinx Vivado
+
+XSIM Simulator
+
+
+Verification
+
+TX and RX simulation.
+
+Functional testing using Verilog testbenches.
+
+Waveform analysis and debugging.
+
+
+Future Improvements
+
+Parity bit support.
+
+Configurable data width.
+
+Improved error detection.
